@@ -14,3 +14,25 @@ class IngestError(Exception):
 
 
 # TODO Task 3.
+
+class RowError(IngestError):
+    """A single row is bad; skip it and keep going."""
+
+
+class BadTimestamp(RowError):
+    """A timestamp field is malformed or missing."""
+
+
+class MissingField(RowError):
+    """A required field is absent (vendor schema changed)."""
+
+
+class NegativeDistance(RowError):
+    """NegativeDistance"""
+
+class JobError(IngestError):
+    """The job cannot run at all; stop immediately."""
+
+class SlotUnavailable(JobError):
+    """SlotUnavailable"""
+
