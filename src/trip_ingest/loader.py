@@ -8,20 +8,19 @@ from psycopg import sql
 
 from trip_ingest.model import Trip
 
-_INSERT = sql.SQL(
-    "INSERT INTO trips (trip_id, station_id, started_at, distance_m) VALUES {rows}"
-    "ON CONFLICT (trip_id) DO NOTHING"
-)
-
-_ROW = sql.SQL("({})").format(sql.SQL(", ").join([sql.Placeholder()] *4))
-
 def _flush(conn: psycopg.Connection, batch: list[Trip]) -> int:
-    statement = _INSERT.format(rows=sql.SQL(", ").join([_ROW] * len(batch)))
-    params = [field for trip in batch
-              for field in (trip.trip_id, trip.station_id, trip.started_at, trip.distance_m)]
+    total_inserted_rows = 0
     with conn.cursor() as cur:
-        cur.execute(statement, params)
-        return cur.rowcount
+        for trip in batch:
+            cur.execute(
+                "INSERT INTO trips (trip_id, station_id, started_at, distance_m) " \
+                "VALUES (%s, %s, %s, %s) " \
+                "ON CONFLICT (trip_id) DO NOTHING",
+                (trip.trip_id, trip.station_id, trip.started_at, trip.distance_m)
+            )
+            total_inserted_rows += cur.rowcount
+        conn.commit()
+        return total_inserted_rows
 
 
 def load_trips(conn: psycopg.Connection, trips: Iterable[Trip], batch_size: int = 1_000) -> int:
