@@ -12,6 +12,7 @@ from trip_ingest.model import Report
 from trip_ingest.errors import RowError
 from trip_ingest.loader import load_trips
 from trip_ingest.model import Report, Trip
+from trip_ingest.slots import job_slot
 from trip_ingest.reader import parse_row, read_drop
 from trip_ingest.settings import database_url
 
@@ -66,7 +67,10 @@ def run_job(drop_dir: Path, rejects_dir: Path = Path("rejects")) -> Report:
     """
     drops = sorted(drop_dir.glob("*.jsonl"))
     log.info(f"Found {len(drops)} drops in {drop_dir}")
-    with psycopg.connect(database_url()) as conn:
-        report = _ingest_all(conn, drops, rejects_dir)
+    # with psycopg.connect(database_url()) as conn:
+    #     report = _ingest_all(conn, drops, rejects_dir)
+    with job_slot("ingest", max_slots=2):
+        with psycopg.connect(database_url()) as conn:
+            report = _ingest_all(conn, drops, rejects_dir)
     log.info(f"Total: {report.read} read, {report.loaded} loaded, {report.rejected} rejected")
     return report
