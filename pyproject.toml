@@ -15,6 +15,9 @@ dev = [
     "mypy>=1.9",
 ]
 
+[tool.setuptools]
+package-dir = {"" = "src"}
+
 [tool.pytest.ini_options]
 pythonpath = ["src", "tools"]
 testpaths = ["tests"]
