@@ -17,6 +17,17 @@ services:
       start_period: 30s
     restart: unless-stopped
 
+  ingest:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://meridian:meridian@db:5432/meridian_trips
+    volumes:
+      - ./drops:/data/drops
+      - ./rejects:/data/rejects
+
   pgadmin:
     image: dpage/pgadmin4:latest
     ports:

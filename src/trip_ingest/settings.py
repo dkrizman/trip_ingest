@@ -17,7 +17,9 @@ import os
 # Non-default port, user, password and database — all four on purpose. Making this exact string
 # work is Task 1.
 DEFAULT_DSN = "postgresql://meridian:meridian@localhost:55432/meridian_trips"
+SERVICE_DSN = "postgresql://meridian:meridian@db:5432/meridian_trips"
+
 
 
 def database_url() -> str:
-    return os.environ.get("DATABASE_URL", DEFAULT_DSN)
+    return os.environ.get("DATABASE_URL", SERVICE_DSN)
